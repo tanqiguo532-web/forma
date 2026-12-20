@@ -1,0 +1,14 @@
+<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="spine" x1="0" y1="0" x2="0" y2="1">
+      <stop stop-color="#18181a"/><stop offset=".43" stop-color="#454548"/><stop offset="1" stop-color="#161617"/>
+    </linearGradient>
+    <linearGradient id="tab" x1=".1" y1="0" x2=".5" y2=".9">
+      <stop stop-color="#505054"/><stop offset="1" stop-color="#1d1d1f"/>
+    </linearGradient>
+  </defs>
+  <path fill="url(#spine)" d="M5 12.5A9.5 9.5 0 0 1 14.5 3H16v25a9 9 0 0 1-9 9 2 2 0 0 1-2-2Z"/>
+  <path fill="#070709" opacity=".48" d="M5 15c0-4 4-7 11-7v8c-5 0-9 1-11 5Zm0 15c0-4.5 4-7 11-7v5c0 1-.1 2-.4 2.8C10.2 30.8 7 32.5 5 35Z"/>
+  <path fill="url(#tab)" d="M5 17.6v-5.1A9.5 9.5 0 0 1 14.5 3h19A1.5 1.5 0 0 1 35 4.5a9 9 0 0 1-9 9H14c-4.5 0-7.5 1.2-9 4.1Z"/>
+  <path fill="url(#tab)" d="M5 32.7v-5.2a9.5 9.5 0 0 1 9.5-9.5H28a1.5 1.5 0 0 1 1.5 1.5 9 9 0 0 1-9 9H14c-4.5 0-7.5 1.2-9 4.2Z"/>
+</svg>
