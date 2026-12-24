@@ -2,7 +2,7 @@
 (() => {
   'use strict';
   const source = document.currentScript && document.currentScript.src;
-  const base = new URL('.', source || new URL('./adapter.js', document.baseURI));
+  const base = new URL('.', source || new URL('./speech/adapter.js', document.baseURI));
   const rate = 16000;
   // Split long recordings near a quiet moment, never in an arbitrary fixed frame.
   function boundary(pcm, from) {
