@@ -1,0 +1,27 @@
+# Forma
+
+在手机或电脑上转换文件、转写语音、处理视频。打开网页即可使用。
+
+[打开 Forma](https://tanqiguo532-web.github.io/forma/) · [链接提取](https://tanqiguo532-web.github.io/forma/?tool=links) · [手机分享](https://tanqiguo532-web.github.io/forma/?tool=receive) · [观看 30 秒短片](https://tanqiguo532-web.github.io/forma/watch.html)
+
+## 常用入口
+
+| 想做什么 | 在哪里操作 |
+| --- | --- |
+| PDF 转 Word、处理图片或调整文件大小 | [工具箱](https://tanqiguo532-web.github.io/forma/?tool=tools) |
+| 从录音或视频生成文稿、字幕 | [语音转写](https://tanqiguo532-web.github.io/forma/?tool=speech) |
+| 粘贴分享文案，读取获准保存的公开音视频 | [链接提取](https://tanqiguo532-web.github.io/forma/?tool=links) |
+| 预览、改名、下载本机保存的结果 | [历史文件](https://tanqiguo532-web.github.io/forma/?tool=history) |
+
+文件转换和转写在当前设备完成。历史文件保存在当前浏览器中，重要结果请另行下载。选择在线解析抖音、小红书或快手分享时，Forma 会将分享网址发送给解析服务。平台权限和网络状况可能影响读取结果。
+
+## 仓库目录
+
+| 位置 | 内容 |
+| --- | --- |
+| [assets/](assets/) | [图标](assets/icons/)、[内置示例](assets/examples/)和[最终版广告](assets/film/)，广告含横竖两个版本 |
+| [downloads/](downloads/) | iPhone 快捷指令、安卓分享配置和电脑读取器 |
+| [lib/](lib/) | 文档、图片、音视频等按需加载的组件与[许可说明](lib/NOTICES.txt) |
+| [speech/](speech/) | 转写程序、模型分片和[许可说明](speech/NOTICE.txt) |
+
+首页为 `index.html`，广告播放页为 `watch.html`。`manifest.webmanifest` 和 `share-worker.js` 留在站点根目录，用于安装网页和接收系统分享。
