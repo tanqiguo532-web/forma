@@ -9,7 +9,7 @@
 | 想做什么 | 在哪里操作 |
 | --- | --- |
 | 从 PDF、DOCX、PPTX、XLSX 或音视频中提取素材 | [万能内容拆解](https://tanqiguo532-web.github.io/forma/?tool=unpack) |
-| 按步骤播放教程、单步循环和计时 | [视频跟做](https://tanqiguo532-web.github.io/forma/?tool=follow) |
+| 识别做菜字幕、列出材料、分步回放和计时 | [视频跟做](https://tanqiguo532-web.github.io/forma/?tool=follow) |
 | PDF 转 Word、处理图片或调整文件大小 | [工具箱](https://tanqiguo532-web.github.io/forma/?tool=tools) |
 | 从录音或视频生成文稿、字幕 | [语音转写](https://tanqiguo532-web.github.io/forma/?tool=speech) |
 | 粘贴分享文案，读取获准保存的公开音视频 | [链接提取](https://tanqiguo532-web.github.io/forma/?tool=links) |
@@ -19,7 +19,7 @@
 
 - **工具箱**按内容提取、尺寸与修复、语音与视频、文档与 PDF、图片与表格、分享与保存分类。可以直接搜索格式或任务，例如「压缩」。
 - **万能内容拆解**按类型列出可读取的图片、文字、表格、链接、音视频和字幕。可以单独保存，也可以按分类打包为 ZIP。PDF 表格靠列位置推断，请核对复杂版式。大视频可能跳过无声画面导出。
-- **视频跟做**可从本机选择视频，也可从链接提取结果进入。优先读取 MP4、MOV 中的文字字幕，支持导入 SRT、VTT、ASS 或 LRC，也可用设备端语音转写或手动分步。步骤、材料和计时建议来自字幕，请核对后使用。可在离开前导出步骤字幕，下次配合原视频导入。
+- **视频跟做**可从本机选择视频，也可从链接提取结果进入。优先读取 MP4、MOV 中的文字字幕，支持导入 SRT、VTT、ASS 或 LRC，也可用设备端语音转写或手动分步。选择「识别做菜步骤」即可在设备上识别画面里的中文字幕。首次按需加载约 21 MB，未读到有效画面字幕时尝试语音转写（首次约 37 MB）。核对原片后可编辑、勾选材料和修改每一步的时间。画面反光、快切、无字幕或小字都可能导致漏读，请核对原片中的用量和时长。计时需要手动开始，时间范围先按较短时间提醒。可在离开前导出步骤字幕，下次配合原视频导入。
 
 ## 隐私与设备支持
 
@@ -39,3 +39,5 @@
 首页为 `index.html`，广告播放页为 `watch.html`。`manifest.webmanifest` 和 `share-worker.js` 留在站点根目录，用于安装网页和接收系统分享。
 
 部分界面图标来自 [Remix Icon](https://github.com/Remix-Design/RemixIcon) 4.6.0，Apache 2.0 许可随首页分发。
+
+画面识别使用 [PaddleOCR 的中文识别模型和 ONNX Runtime Web](lib/CAPTION-NOTICES.txt)。视频帧留在当前设备上。
