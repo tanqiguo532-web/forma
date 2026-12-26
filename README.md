@@ -2,12 +2,20 @@
 
 在手机、平板或电脑上转换文件、提取素材、跟着视频学操作。打开网页即可使用。
 
-[打开 Forma](https://tanqiguo532-web.github.io/forma/) · [链接提取](https://tanqiguo532-web.github.io/forma/?tool=links) · [手机分享](https://tanqiguo532-web.github.io/forma/?tool=receive) · [观看 30 秒短片](https://tanqiguo532-web.github.io/forma/watch.html)
+[打开 Forma](https://tanqiguo532-web.github.io/forma/) · [链接提取](https://tanqiguo532-web.github.io/forma/?tool=links) · [接收分享](https://tanqiguo532-web.github.io/forma/?tool=receive) · [观看 30 秒短片](https://tanqiguo532-web.github.io/forma/watch.html)
+
+## 手机使用
+
+用手机浏览器或微信打开上方网页，底部可以直接切换转换、转写、链接、工具箱和历史。工具箱列出 6 类共 26 个入口。点右上角「分享」即可生成当前工具的二维码，或复制网址发给朋友。二维码只指向工具，不会带上你的文件、历史记录或粘贴的内容。
+
+微信内如果无法选择或下载文件，可先在系统浏览器打开，再选择文件。历史文件保存在当前浏览器，不跨浏览器同步。视频压缩需要浏览器支持视频编码，处理时请让网页停留在前台。
 
 ## 常用入口
 
 | 想做什么 | 在哪里操作 |
 | --- | --- |
+| 将照片合并为 PDF 或把 PDF 转成 Word | [图片转 PDF](https://tanqiguo532-web.github.io/forma/?tool=imgpdf) · [PDF 转 Word](https://tanqiguo532-web.github.io/forma/?tool=pdfword) |
+| 在设备上压缩视频或从图片提取文字 | [视频压缩](https://tanqiguo532-web.github.io/forma/?tool=movie) · [图片识字](https://tanqiguo532-web.github.io/forma/?tool=ocr) |
 | 从 PDF、DOCX、PPTX、XLSX 或音视频中提取素材 | [万能内容拆解](https://tanqiguo532-web.github.io/forma/?tool=unpack) |
 | 识别做菜字幕、列出材料、分步回放和计时 | [视频跟做](https://tanqiguo532-web.github.io/forma/?tool=follow) |
 | PDF 转 Word、处理图片或调整文件大小 | [工具箱](https://tanqiguo532-web.github.io/forma/?tool=tools) |
