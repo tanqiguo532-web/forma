@@ -8,58 +8,103 @@ async function setup() {
   const wasm=await loadWasmModule();
   send({load:.12,hint:'加载本地语音模型'});
   const model = new Uint8Array(modelSize);
-  // Stream each shard into its final offset. A retry overwrites only its own
-  // range. Verify the assembled bytes before using them for transcription.
-  const span=8388608, count=Math.ceil(modelSize/span)
+  // Only the public model is cached. Each part has to match this release.
+  const span=8388608, count=Math.ceil(modelSize/span), unit=524288
+  const sums=[
+    '9fa9f928ccde5905a787ba11f704f867e4ec7295194adbba636c915af5f5b69f',
+    'edd6d25ee595e075facaa2185cda923e2b50ce826b1cf44b8fb240d3d54e2b52',
+    '992dfb16321bf05dc39a8e2db4012d0b4e5e843f4ce0db471088d4852f0daccb',
+    '9145cec216eba4889d670cdd8f08ca87f0689670dc31ca556ab2bc7f712eb400'
+  ]
   const parts=Array(count).fill(0), retries=new Set()
-  let last=-1
+  let last=-1, cache, next=0, lastByte=Date.now()
+  try{if(self.crypto?.subtle)cache=await caches.open('forma-speech-818710568da3')}catch{}
+  async function valid(bytes,i){
+    if(!self.crypto?.subtle)return true
+    const digest=await crypto.subtle.digest('SHA-256',bytes)
+    return Array.from(new Uint8Array(digest),v=>v.toString(16).padStart(2,'0')).join('')===sums[i]
+  }
   function progress(){
     const loaded=parts.reduce((n,x)=>n+x,0)
     const pct=Math.floor(loaded*100/modelSize)
     if(pct===last)return
     last=pct
-    const prefix=retries.size?'重试下载语音模型':'加载语音模型'
+    const prefix=retries.size?'续传语音模型':'加载语音模型'
     const fmt=n=>(n/1048576).toFixed(1)
     send({load:.12+.78*loaded/modelSize,hint:prefix+' '+fmt(loaded)+' / '+fmt(modelSize)+' MB'})
   }
   async function getPart(i){
     const offset=i*span,length=Math.min(span,modelSize-offset)
     const url=new URL('./weights'+i+'.bin',import.meta.url)
-    for(let attempt=0;attempt<2;attempt++){
-      const controller=new AbortController()
-      let timer,reader,n=0
-      const clock=()=>{clearTimeout(timer); timer=setTimeout(()=>controller.abort(),85000)}
+    const bytes=model.subarray(offset,offset+length)
+    if(cache)try{
+      const hit=await cache.match(url)
+      if(hit){
+        const saved=new Uint8Array(await hit.arrayBuffer())
+        if(saved.length===length&&await valid(saved,i)){
+          bytes.set(saved);parts[i]=length;progress();return
+        }
+        await cache.delete(url)
+      }
+    }catch{}
+    // Small requests keep other downloads moving on slow multiplexed connections.
+    // Never append a full 200 response at the resume offset.
+    let size=unit, failures=0, badDigest=false, whole=false
+    while(parts[i]<length){
+      const start=parts[i], end=Math.min(length,start+size)-1
+      const controller=new AbortController(), began=Date.now()
+      let timer,reader,n=start,limit=end+1
+      function clock(){
+        clearTimeout(timer)
+        timer=setTimeout(()=>{
+          if(Date.now()-lastByte<30000 && Date.now()-began<180000)clock()
+          else controller.abort()
+        },45000)
+      }
       function accept(chunk){
-        if(n+chunk.length>length)throw Error('size')
-        model.set(chunk,offset+n)
-        n+=chunk.length
-        parts[i]=n
-        progress()
+        if(n+chunk.length>limit)throw Error('size')
+        bytes.set(chunk,n);n+=chunk.length;lastByte=Date.now()
+        parts[i]=Math.max(n,parts[i]);progress();clock()
       }
       try{
         clock()
-        const r=await fetch(url,{cache:attempt?'reload':'force-cache',credentials:'same-origin',signal:controller.signal})
-        if(r.status!==200||r.headers.has('content-range'))throw Error('response')
-        if(r.body&&typeof r.body.getReader==='function'){
+        const headers=whole?{}:{Range:'bytes='+start+'-'+end}
+        const r=await fetch(url,{headers,cache:'no-store',credentials:'same-origin',signal:controller.signal})
+        if(r.status===200&&!r.headers.has('content-range')){n=0;limit=length}
+        else if(whole||r.status!==206||r.headers.get('content-range')!=='bytes '+start+'-'+end+'/'+length){
+          if(r.status===206||r.status===416||r.status===400)whole=true
+          throw Error('response')
+        }
+        if(r.body?.getReader){
           reader=r.body.getReader()
           for(;;){
             const chunk=await reader.read()
             if(chunk.done)break
-            clock();accept(chunk.value)
+            accept(chunk.value)
           }
         }else accept(new Uint8Array(await r.arrayBuffer()))
-        if(n!==length)throw Error('incomplete')
-        retries.delete(i)
-        return
-      }catch{
+        if(n!==limit)throw Error('incomplete')
+        if(n===length&&!await valid(bytes,i)){
+          parts[i]=0
+          if(badDigest)throw Error('checksum')
+          badDigest=true;whole=true;throw Error('corrupt')
+        }
+        size=Date.now()-began<3000?Math.min(size*2,span):unit
+        failures=0;retries.delete(i)
+      }catch(e){
         controller.abort()
-        if(attempt===1)throw Error('语音模型下载中断。请检查网络后重试，已下载的完整分片会优先从本机缓存读取。')
-        parts[i]=0;retries.add(i);last=-1;progress()
+        if(e.message==='checksum')throw Error('语音模型校验未通过，请重新下载。')
+        if(parts[i]===length)parts[i]=start
+        if(++failures>=4)throw Error('语音模型下载中断。请检查网络后重试，已校验的分片会优先从本机缓存读取。')
+        size=unit;retries.add(i);last=-1;progress()
+        await new Promise(resolve=>setTimeout(resolve,500*failures))
       }finally{clearTimeout(timer);reader?.releaseLock()}
     }
+    if(cache)try{await cache.put(url,new Response(bytes,{headers:{'Content-Type':'application/octet-stream'}}))}catch{}
   }
+  async function consume(){while(next<count)await getPart(next++)}
   progress()
-  await Promise.all(parts.map((_,i)=>getPart(i)))
+  await Promise.all([consume(),consume(),consume()])
   send({load:.91,hint:'校验语音模型'})
   if (self.crypto && crypto.subtle) {
     const digest = Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',model)),v=>v.toString(16).padStart(2,'0')).join('');
